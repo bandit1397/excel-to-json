@@ -1,0 +1,31 @@
+import pandas as pd
+
+# 엑셀 파일 경로
+excel_path = 'data.xlsx'
+
+# 엑셀 파일 읽기
+df = pd.read_excel(excel_path, engine='openpyxl')
+
+# JSON 변환 함수
+def excel_to_json(df):
+    result = {}
+    for _, row in df.iterrows():
+        key = row['아이디']
+        result[key] = {
+            "분류": row['분류'],
+            "고유이름": row['고유이름'],
+            "전화번호": row['전화번호'] if pd.notna(row['전화번호']) else "",
+            "주소": row['주소'],
+            "특이사항": row['특이사항'] if pd.notna(row['특이사항']) else "",
+            "좌표": row['좌표']
+        }
+    return result
+
+json_data = excel_to_json(df)
+
+# JSON 파일로 저장
+import json
+with open('output.json', 'w', encoding='utf-8') as f:
+    json.dump(json_data, f, ensure_ascii=False, indent=2)
+
+print("변환 완료: output.json 파일 생성됨")
